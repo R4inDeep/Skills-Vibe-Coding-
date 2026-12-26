@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Frostfield - Glass and Snow UI Demo</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2360a5fa' stroke-width='1.75' stroke-linecap='round'%3E%3Cpath d='M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9'/%3E%3C/svg%3E">
+  <!-- Serve this folder over HTTP (python -m http.server) so modules and the SVG sprite load. -->
+  <link rel="stylesheet" href="glass.css">
+  <style>
+    :root {
+      --bg-0: #020617;
+      --bg-1: #0b1220;
+      --surface: rgba(15, 23, 42, 0.45);
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --accent: #60a5fa;
+      --border: rgba(148, 163, 184, 0.22);
+      --radius: 24px;
+      --wrap: 1120px;
+      --icon-md: 20px;
+      --dur-fast: 150ms;
+      --dur-base: 240ms;
+      --ease: cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font: 400 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(1100px 620px at 78% -10%, rgba(45, 78, 130, 0.55), transparent 62%),
+        radial-gradient(900px 560px at -10% 22%, rgba(30, 58, 95, 0.5), transparent 60%),
+        linear-gradient(180deg, var(--bg-1) 0%, var(--bg-0) 62%);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection { background: rgba(96, 165, 250, 0.35); color: #f8fafc; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 16px;
+      top: -48px;
+      z-index: 50;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #07101f;
+      font-weight: 600;
+      text-decoration: none;
+      transition: top var(--dur-fast) var(--ease);
+    }
+    .skip-link:focus { top: 16px; }
+
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+    }
+
+    .wrap {
+      width: min(100% - 40px, var(--wrap));
+      margin-inline: auto;
+    }
+
+    .icon {
+      width: var(--icon-md);
+      height: var(--icon-md);
+      flex: none;
+      display: inline-block;
+      vertical-align: -0.15em;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 14px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      width: min(100% - 40px, var(--wrap));
+      margin: 14px auto 0;
+      padding: 10px 12px 10px 18px;
+      border-radius: 18px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-main);
+      text-decoration: none;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .brand__mark {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      color: var(--accent);
+      background: rgba(96, 165, 250, 0.12);
+      border: 1px solid rgba(96, 165, 250, 0.28);
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .site-nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+    }
+
+    .site-nav a:hover { color: var(--text-main); background: rgba(148, 163, 184, 0.1); }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+      gap: 40px;
+      align-items: center;
+      padding: 92px 0 56px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 18px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(148, 163, 184, 0.08);
+      color: var(--text-muted);
+      font: 500 12px/1 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1, h2 {
+      margin: 0;
+      font-family: ui-serif, Georgia, "Times New Roman", serif;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+    }
+
+    h1 { font-size: clamp(2.4rem, 5.6vw, 4.1rem); text-wrap: balance; }
+
+    h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); }
+
+    .lede {
+      max-width: 56ch;
+      margin: 22px 0 0;
+      color: #cbd5e1;
+      font-size: clamp(1rem, 1.3vw, 1.125rem);
+    }
+
+    .hero__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 32px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 46px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font: 600 14px/1 inherit;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform var(--dur-base) var(--ease);
+    }
+
+    .btn:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(148, 163, 184, 0.4); }
+    .btn:active { transform: translateY(1px); }
+    .btn[aria-pressed="true"] { border-color: rgba(96, 165, 250, 0.55); color: #bfdbfe; }
+
+    .btn--primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #07101f;
+    }
+    .btn--primary:hover { background: #7cb3fb; border-color: transparent; }
+
+    .conditions {
+      padding: 26px;
+    }
+
+    .conditions h2 {
+      font: 600 13px/1.4 inherit;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .stats {
+      display: grid;
+      gap: 0;
+      margin: 14px 0 0;
+    }
+
+    .stats div {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .stats div:last-child { border-bottom: 0; padding-bottom: 0; }
+
+    .stats dt { color: var(--text-muted); font-size: 14px; }
+    .stats dd {
+      margin: 0;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #7fb0f5;
+      box-shadow: 0 0 0 4px rgba(127, 176, 245, 0.14);
+    }
+
+    /* Sections */
+    .section {
+      padding: 64px 0;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .section__head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px 32px;
+      margin-bottom: 32px;
+    }
+
+    .section__head p {
+      max-width: 52ch;
+      margin: 0;
+      color: var(--text-muted);
+    }
+
+    .section__tag {
+      font: 500 12px/1 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 0 0 10px;
+    }
+
+    /* Controls */
+    .control-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .control {
+      padding: 22px 24px;
+    }
+
+    .control__row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+
+    .control label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .control output {
+      font: 500 13px/1 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .control input[type="range"] {
+      width: 100%;
+      height: 32px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .control__hint {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .motion-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 16px 0 0;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      background: rgba(15, 23, 42, 0.35);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Reveal */
+    .reveal-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
+      gap: 28px;
+      align-items: center;
+    }
+
+    .reveal-hover {
+      --reveal-x: 50%;
+      --reveal-y: 50%;
+      --reveal-radius: 0px;
+      position: relative;
+      overflow: clip;
+      isolation: isolate;
+      margin: 0;
+      width: 100%;
+      aspect-ratio: 1200 / 750;
+      border-radius: 22px;
+      background: #eef1f5;
+      contain: paint;
+      border: 1px solid rgba(248, 250, 252, 0.14);
+      box-shadow: 0 24px 56px rgba(2, 6, 23, 0.5);
+    }
+
+    .reveal-hover__image {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .reveal-hover__image--base { position: relative; z-index: 0; }
+
+    .reveal-hover__image--overlay {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      pointer-events: none;
+      -webkit-mask-image: radial-gradient(
+        circle var(--reveal-radius) at var(--reveal-x) var(--reveal-y),
+        rgb(0 0 0 / 1) 0%,
+        rgb(0 0 0 / 1) 40%,
+        rgb(0 0 0 / 0.75) 60%,
+        rgb(0 0 0 / 0.4) 75%,
+        rgb(0 0 0 / 0.12) 88%,
+        transparent 100%
+      );
+      mask-image: radial-gradient(
+        circle var(--reveal-radius) at var(--reveal-x) var(--reveal-y),
+        rgb(0 0 0 / 1) 0%,
+        rgb(0 0 0 / 1) 40%,
+        rgb(0 0 0 / 0.75) 60%,
+        rgb(0 0 0 / 0.4) 75%,
+        rgb(0 0 0 / 0.12) 88%,
+        transparent 100%
+      );
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      will-change: mask-image;
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      .reveal-hover__image--overlay { display: none; }
+    }
+
+    .reveal-copy {
+      display: grid;
+      gap: 14px;
+      align-content: center;
+    }
+
+    .reveal-copy p { margin: 0; color: var(--text-muted); }
+
+    .fact-list {
+      display: grid;
+      gap: 10px;
+      margin: 6px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .fact-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+
+    .fact-list .icon { margin-top: 3px; color: var(--accent); }
+
+    /* Icons */
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
+      gap: 12px;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    .icon-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 92px;
+      padding: 14px 8px;
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      background: rgba(15, 23, 42, 0.35);
+      color: #cbd5e1;
+      transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+    }
+
+    .icon-tile:hover {
+      border-color: rgba(96, 165, 250, 0.4);
+      background: rgba(15, 23, 42, 0.6);
+      color: var(--text-main);
+    }
+
+    .icon-tile .icon { width: 24px; height: 24px; }
+
+    .icon-tile code {
+      font: 500 12px/1 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    .site-footer {
+      padding: 36px 0 56px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .site-footer p { margin: 0; max-width: 80ch; }
+
+    .site-footer code {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      color: #cbd5e1;
+    }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; padding-top: 64px; gap: 32px; }
+      .reveal-wrap { grid-template-columns: 1fr; }
+      .control-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .site-header { flex-wrap: wrap; padding: 10px 12px; }
+      .site-nav { width: 100%; justify-content: flex-start; }
+      .site-nav a { padding: 0 10px; }
+      .hero { padding-top: 48px; }
+      .section { padding: 48px 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <canvas id="snow-layer" class="snow-layer" aria-hidden="true"></canvas>
+
+  <div class="page">
+    <header class="site-header vb-glass vb-border-gradient">
+      <a class="brand" href="#top" aria-label="Frostfield home">
+        <span class="brand__mark" aria-hidden="true">
+          <svg class="icon" aria-hidden="true"><use href="icons.svg#i-snow"></use></svg>
+        </span>
+        <span>Frostfield</span>
+      </a>
+      <nav class="site-nav" aria-label="Sections">
+        <a href="#controls">Controls</a>
+        <a href="#reveal">Reveal</a>
+        <a href="#icons">Icons</a>
+      </nav>
+    </header>
+
+    <main id="main" class="wrap">
+      <section class="hero" id="top">
+        <div class="hero__copy">
+          <p class="eyebrow">
+            <svg class="icon" style="width:14px;height:14px" aria-hidden="true"><use href="icons.svg#i-layers"></use></svg>
+            Glass and depth snow demo
+          </p>
+          <h1>Quiet winter interface</h1>
+          <p class="lede">
+            Frosted panels over a calm night sky, snow with real depth layers and soft bokeh near the lens,
+            and a cursor spotlight that reveals the color beneath. Everything on this page runs offline from four local files.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#controls">
+              Explore controls
+              <svg class="icon" aria-hidden="true"><use href="icons.svg#i-arrow-right"></use></svg>
+            </a>
+            <button class="btn" id="snow-toggle" type="button" aria-pressed="false">
+              <svg class="icon" id="snow-toggle-icon" aria-hidden="true"><use href="icons.svg#i-pause"></use></svg>
+              <span id="snow-toggle-label">Pause snow</span>
+            </button>
+          </div>
+        </div>
+
+        <aside class="conditions vb-glass vb-border-gradient" aria-label="Effect parameters">
+          <h2>Scene parameters</h2>
+          <dl class="stats">
+            <div><dt>Snow layers</dt><dd><span class="dot" aria-hidden="true"></span>Depth 12.4 to 4.0</dd></div>
+            <div><dt>Focus distance</dt><dd>6.5 units</dd></div>
+            <div><dt>Bokeh threshold</dt><dd>Near camera only</dd></div>
+            <div><dt>Frame cap</dt><dd>DPR 2, dt 50ms</dd></div>
+            <div><dt>Reduced motion</dt><dd id="reduced-state">Off</dd></div>
+          </dl>
+        </aside>
+      </section>
+
+      <section class="section" id="controls" aria-labelledby="controls-title">
+        <div class="section__head">
+          <div>
+            <p class="section__tag">01 / Snow controls</p>
+            <h2 id="controls-title">Tune the storm</h2>
+          </div>
+          <p>Both sliders drive the live canvas layer. On touch devices or with reduced motion enabled, the snow holds a still frame and the values still update on redraw.</p>
+        </div>
+
+        <div class="control-grid">
+          <div class="control vb-glass">
+            <div class="control__row">
+              <label for="wind">
+                <svg class="icon" aria-hidden="true"><use href="icons.svg#i-wind"></use></svg>
+                Wind
+              </label>
+              <output id="wind-value" for="wind">0.35</output>
+            </div>
+            <input id="wind" type="range" min="-1" max="1" step="0.05" value="0.35" aria-describedby="wind-hint">
+            <p class="control__hint" id="wind-hint">Negative values drift left, positive values drift right.</p>
+          </div>
+
+          <div class="control vb-glass">
+            <div class="control__row">
+              <label for="density">
+                <svg class="icon" aria-hidden="true"><use href="icons.svg#i-snow"></use></svg>
+                Density
+              </label>
+              <output id="density-value" for="density">100%</output>
+            </div>
+            <input id="density" type="range" min="0" max="100" step="5" value="100" aria-describedby="density-hint">
+            <p class="control__hint" id="density-hint">Active flake count scales with viewport area and density.</p>
+          </div>
+        </div>
+
+        <p class="motion-status" role="status" aria-live="polite" id="motion-status">
+          <svg class="icon" aria-hidden="true"><use href="icons.svg#i-info"></use></svg>
+          <span id="motion-status-text">Snow is animating. Use the button above to pause it.</span>
+        </p>
+      </section>
+
+      <section class="section" id="reveal" aria-labelledby="reveal-title">
+        <div class="section__head">
+          <div>
+            <p class="section__tag">02 / Reveal spotlight</p>
+            <h2 id="reveal-title">Hover to reveal color</h2>
+          </div>
+          <p>Two aligned images, one radial mask. The spotlight center eases toward the pointer and collapses when the pointer leaves.</p>
+        </div>
+
+        <div class="reveal-wrap">
+          <figure class="reveal-hover" data-reveal-hover data-reveal-radius="260">
+            <img class="reveal-hover__image reveal-hover__image--base"
+                 src="demo-line.svg" alt="Alpine ridges drawn in linework on a pale background"
+                 width="1200" height="750" decoding="async">
+            <img class="reveal-hover__image reveal-hover__image--overlay"
+                 src="demo-color.svg" alt=""
+                 width="1200" height="750" decoding="async" aria-hidden="true">
+          </figure>
+
+          <div class="reveal-copy">
+            <h3 style="margin:0;font:600 1rem/1.4 inherit">What it does</h3>
+            <p>Move the pointer across the image. The core holds full strength to 40% of the radius, then feathers to zero without a visible ring.</p>
+            <ul class="fact-list">
+              <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-check"></use></svg><span>Radius 260px on desktop, 140-220px compact</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-check"></use></svg><span>Position ease 0.10, radius ease 0.14</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-check"></use></svg><span>Static base image on touch and reduced motion</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="icons" aria-labelledby="icons-title">
+        <div class="section__head">
+          <div>
+            <p class="section__tag">03 / Icon sprite</p>
+            <h2 id="icons-title">Custom icons, no emoji</h2>
+          </div>
+          <p>Thirty original stroke icons in <code>icons.svg</code>. Reference them with <code>&lt;use&gt;</code>, inherit color and size through CSS, and hide decorative ones from assistive tech.</p>
+        </div>
+
+        <ul class="icon-grid">
+          <li class="icon-tile"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-snow"></use></svg><code>i-snow</code></li>
+          <li class="icon-tile"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-glass"></use></svg><code>i-glass</code></li>
+          <li class="icon-tile"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-layers"></use></svg><code>i-layers</code></li>
+          <li class="icon-tile"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-wind"></use></svg><code>i-wind</code></li>
+          <li class="icon-tile"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-sun"></use></svg><code>i-sun</code></li>
+          <li class="icon-tile"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-moon"></use></svg><code>i-moon</code></li>
+          <li class="icon-tile"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-spark"></use></svg><code>i-spark</code></li>
+          <li class="icon-tile"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-eye"></use></svg><code>i-eye</code></li>
+          <li class="icon-tile"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-gauge"></use></svg><code>i-gauge</code></li>
+          <li class="icon-tile"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-settings"></use></svg><code>i-settings</code></li>
+          <li class="icon-tile"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-code"></use></svg><code>i-code</code></li>
+          <li class="icon-tile"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-image"></use></svg><code>i-image</code></li>
+          <li class="icon-tile"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-copy"></use></svg><code>i-copy</code></li>
+          <li class="icon-tile"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-search"></use></svg><code>i-search</code></li>
+          <li class="icon-tile"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-download"></use></svg><code>i-download</code></li>
+          <li class="icon-tile"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-lock"></use></svg><code>i-lock</code></li>
+          <li class="icon-tile"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-user"></use></svg><code>i-user</code></li>
+          <li class="icon-tile"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-refresh"></use></svg><code>i-refresh</code></li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>
+          Frostfield demo for the VBUI pack. Assets on this page: <code>glass.css</code>, <code>snow-canvas.js</code>,
+          <code>reveal-hover.js</code>, <code>icons.svg</code>, <code>demo-line.svg</code>, <code>demo-color.svg</code>.
+          Serve the folder over HTTP so the modules and sprite load.
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { mountSnow } from "./snow-canvas.js";
+    import { initAllRevealHover } from "./reveal-hover.js";
+
+    initAllRevealHover();
+
+    const reduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const canvas = document.getElementById("snow-layer");
+
+    const snow = mountSnow(canvas, {
+      count: 200,
+      wind: 0.35,
+      amount: 1,
+      speed: 1,
+      maxDpr: 2,
+      seed: 202612
+    });
+
+    const windInput = document.getElementById("wind");
+    const densityInput = document.getElementById("density");
+    const windOut = document.getElementById("wind-value");
+    const densityOut = document.getElementById("density-value");
+    const statusText = document.getElementById("motion-status-text");
+    const reducedState = document.getElementById("reduced-state");
+    const toggle = document.getElementById("snow-toggle");
+    const toggleLabel = document.getElementById("snow-toggle-label");
+    const toggleIcon = document.querySelector("#snow-toggle-icon use");
+
+    let paused = false;
+
+    function describeState() {
+      if (reduceQuery.matches) {
+        reducedState.textContent = "On (still frame)";
+        statusText.textContent = "Reduced motion is on. The snow holds one still frame; sliders redraw it.";
+      } else {
+        reducedState.textContent = paused ? "Off (paused)" : "Off";
+        statusText.textContent = paused
+          ? "Snow is paused at the current frame. Press Resume snow to continue."
+          : "Snow is animating. Use the button above to pause it.";
+      }
+      toggle.setAttribute("aria-pressed", String(paused));
+      toggleLabel.textContent = paused ? "Resume snow" : "Pause snow";
+      toggleIcon.setAttribute("href", paused ? "icons.svg#i-play" : "icons.svg#i-pause");
+    }
+
+    function syncControls() {
+      const wind = Number(windInput.value);
+      const amount = Number(densityInput.value) / 100;
+      windOut.textContent = wind.toFixed(2);
+      densityOut.textContent = Math.round(amount * 100) + "%";
+      snow.setOptions({ wind, amount });
+    }
+
+    windInput.addEventListener("input", syncControls);
+    densityInput.addEventListener("input", syncControls);
+
+    toggle.addEventListener("click", () => {
+      paused = !paused;
+      snow.setPaused(paused);
+      describeState();
+    });
+
+    if (typeof reduceQuery.addEventListener === "function") {
+      reduceQuery.addEventListener("change", describeState);
+    } else if (typeof reduceQuery.addListener === "function") {
+      reduceQuery.addListener(describeState);
+    }
+
+    syncControls();
+    describeState();
+  </script>
+</body>
+</html>

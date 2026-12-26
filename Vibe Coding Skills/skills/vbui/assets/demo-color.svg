@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="Alpine ridges at dusk in muted color">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9d8ea"/>
+      <stop offset="0.6" stop-color="#e6edf6"/>
+      <stop offset="1" stop-color="#f1f4f8"/>
+    </linearGradient>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8ea3bf"/>
+      <stop offset="1" stop-color="#a9b9cf"/>
+    </linearGradient>
+    <linearGradient id="near" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f5878"/>
+      <stop offset="1" stop-color="#273a54"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#sky)"/>
+  <g fill="#62748c" opacity="0.6">
+    <circle cx="120" cy="110" r="2.5"/><circle cx="180" cy="110" r="2.5"/><circle cx="240" cy="110" r="2.5"/><circle cx="300" cy="110" r="2.5"/>
+    <circle cx="120" cy="160" r="2.5"/><circle cx="180" cy="160" r="2.5"/><circle cx="240" cy="160" r="2.5"/><circle cx="300" cy="160" r="2.5"/>
+    <circle cx="120" cy="210" r="2.5"/><circle cx="180" cy="210" r="2.5"/><circle cx="240" cy="210" r="2.5"/><circle cx="300" cy="210" r="2.5"/>
+  </g>
+  <circle cx="880" cy="210" r="86" fill="#e7c08f"/>
+  <path d="M0 520 L180 400 L300 470 L460 300 L600 440 L720 360 L860 470 L1000 380 L1200 500 L1200 750 L0 750 Z" fill="url(#far)"/>
+  <path d="M460 300 L420 340 L444 350 L462 332 L480 352 L500 338 Z" fill="#f4f7fb"/>
+  <path d="M0 640 L140 540 L280 610 L420 480 L560 600 L700 520 L840 620 L980 540 L1200 640 L1200 750 L0 750 Z" fill="url(#near)"/>
+  <path d="M420 480 L392 508 L410 514 L424 500 L440 516 L452 502 Z" fill="#dbe6f2"/>
+  <g stroke="#f1f4f8" stroke-width="1.5" opacity="0.35">
+    <path d="M0 575 H1200"/><path d="M0 600 H860"/><path d="M260 700 H1200"/>
+  </g>
+</svg>
