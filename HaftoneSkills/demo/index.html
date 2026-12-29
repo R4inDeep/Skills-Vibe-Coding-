@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050505"><title>Designer Halftone — Playground</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="ambient" aria-hidden="true"></canvas>
+<header class="topbar"><a class="brand" href="#home">D/H<span>®</span></a><nav aria-label="Main navigation"><a href="#playground">PLAYGROUND</a><a href="#references">REFERENCES</a></nav><span class="status">MONOCHROME MOTION SYSTEM</span></header>
+<main id="home">
+<section class="hero">
+<p class="eyebrow">INDEPENDENT DESIGN SYSTEM — 001</p>
+<h1>DESIGN<br><span>IN MOTION.</span></h1>
+<p class="intro">A study in geometry, halftone, interaction and restrained motion.</p>
+<a class="circle-link" href="#playground" aria-label="Explore the playground">↘</a>
+<div class="hero-meta"><span>BLACK / WHITE ONLY</span><span>INTERACTIVE VISUAL STUDY</span></div>
+</section>
+<section id="playground" class="playground">
+<div class="section-head"><div><p class="eyebrow">01 / LIVE CANVAS</p><h2>Radial matrix</h2></div><span class="hint">MOVE · DRAG · EXPLORE</span></div>
+<div class="lab-grid">
+<div class="visual-panel"><canvas id="halftone" aria-label="Interactive radial halftone visualization"></canvas><div class="visual-label">FIELD STUDY / 001</div></div>
+<aside class="controls">
+<div class="control-title">PARAMETERS <span>LIVE</span></div>
+<label>Dot density <output id="densityOut">34</output><input id="density" type="range" min="18" max="58" value="34"></label>
+<label>Dot scale <output id="scaleOut">1.0</output><input id="scale" type="range" min="4" max="18" value="10"></label>
+<label>Motion speed <output id="speedOut">0.7</output><input id="speed" type="range" min="0" max="20" value="7"></label>
+<label>Pointer force <output id="forceOut">1.0</output><input id="force" type="range" min="0" max="20" value="10"></label>
+<div class="button-row"><button id="pause" type="button">PAUSE</button><button id="reset" type="button">RESET</button></div>
+<p class="micro">Drag across the field to distort the dot matrix. Controls update the canvas immediately.</p>
+</aside>
+</div>
+</section>
+<section class="principles"><p class="eyebrow">02 / DESIGN LANGUAGE</p><div class="principle-grid"><article><span>01</span><h3>Geometry</h3><p>Precise circles, measured spacing, intentional negative space.</p></article><article><span>02</span><h3>Motion</h3><p>Subtle response, consistent timing, movement with purpose.</p></article><article><span>03</span><h3>Contrast</h3><p>Monochrome hierarchy, crisp edges, controlled atmosphere.</p></article></div></section>
+<section id="references" class="references"><div class="section-head"><div><p class="eyebrow">03 / MOODBOARD</p><h2>Visual references</h2></div><span class="hint">SUPPLIED STUDIES</span></div><div class="gallery">
+<figure><img src="assets/radial-halftone-white.webp" alt="Concentric halftone dot rings"><figcaption>RADIAL HALFTONE</figcaption></figure>
+<figure><img src="assets/halftone-orb-light.webp" alt="Asymmetric halftone orb"><figcaption>GENERATIVE ORB</figcaption></figure>
+<figure><img src="assets/monolith-wave-landing.webp" alt="Monochrome kinetic typography and wave field"><figcaption>KINETIC TYPOGRAPHY</figcaption></figure>
+<figure><img src="assets/minimal-3d-cubes.webp" alt="Minimal wireframe 3D cubes"><figcaption>3D GEOMETRY</figcaption></figure>
+<figure><img src="assets/particle-ring-study.webp" alt="Dense particle ring"><figcaption>PARTICLE FORM</figcaption></figure>
+<figure><img src="assets/halftone-cat-interaction.webp" alt="Image-derived halftone artwork"><figcaption>IMAGE SAMPLING</figcaption></figure>
+</div></section>
+</main>
+<footer><span>DESIGNER HALFTONE / DEMO</span><span>BUILT FOR PRECISE MOTION</span></footer>
+<script src="app.js"></script>
+</body></html>

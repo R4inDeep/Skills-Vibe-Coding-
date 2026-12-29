@@ -1,0 +1,67 @@
+{
+  "name": "designerhaftone",
+  "version": "1.0.0",
+  "displayName": "Designer Halftone",
+  "command": "/designerhaftone",
+  "description": "Monochrome logo, halftone, generative art, motion and interactive web design skill.",
+  "visualDirection": {
+    "palette": [
+      "#000000",
+      "#0A0A0A",
+      "#171717",
+      "#777777",
+      "#FFFFFF"
+    ],
+    "mode": "monochrome",
+    "keywords": [
+      "editorial",
+      "geometric",
+      "cinematic",
+      "minimal",
+      "precise",
+      "halftone",
+      "motion"
+    ]
+  },
+  "motion": {
+    "principles": [
+      "purposeful",
+      "consistent easing",
+      "transform and opacity first",
+      "reduced-motion aware"
+    ],
+    "targetFps": 60,
+    "fpsGuarantee": false
+  },
+  "layout": {
+    "collisionPolicy": "prevent-unintended-overlap",
+    "zIndex": {
+      "base": 0,
+      "content": 10,
+      "sticky": 20,
+      "dropdown": 30,
+      "modal": 40,
+      "toast": 50,
+      "cursor": 60
+    }
+  },
+  "upgradePolicy": "additive-only-unless-explicitly-authorized",
+  "capabilities": [
+    "logo-lab",
+    "halftone-engine",
+    "motion-lab",
+    "3d-studio",
+    "particle-engine",
+    "water-simulation",
+    "background-engine",
+    "cursor-system",
+    "kinetic-typography",
+    "button-system",
+    "smooth-ui",
+    "glass-ui",
+    "shadow-ui",
+    "corner-ui",
+    "quality-control"
+  ],
+  "references": "demo/assets/"
+}
